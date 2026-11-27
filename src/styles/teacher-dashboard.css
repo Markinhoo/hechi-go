@@ -3817,7 +3817,7 @@ button,
 .teacher-galleon-history .teacher-galleon-error { color:#ffc6c6; }
 .teacher-galleon-history ol { display:grid; gap:8px; list-style:none; margin:0; padding:0; }
 .teacher-galleon-history li { display:grid; grid-template-columns:38px minmax(170px,1fr) minmax(0,2fr); align-items:center; gap:10px; min-width:0; padding:10px; border:1px solid #7b9db3; border-radius:9px; background:#172e43; }
-.teacher-galleon-history li:first-child { border-color:#e8bf65; background:#3d3a32; }
+.teacher-galleon-history li.is-leader { border-color:#e8bf65; background:#3d3a32; }
 .teacher-galleon-rank { color:#ffe1a0; font-size:22px; text-align:center; }
 .teacher-galleon-identity { display:grid; min-width:0; }
 .teacher-galleon-identity strong { color:#fff; overflow-wrap:anywhere; }
@@ -3826,6 +3826,9 @@ button,
 .teacher-galleon-stats span { display:grid; gap:2px; min-width:0; padding:7px; border-radius:7px; background:#29455b; text-align:center; }
 .teacher-galleon-stats strong { color:#fff; font-size:17px; white-space:nowrap; }
 .teacher-galleon-stats small { color:#d9eaf4; font-size:11px; line-height:1.2; }
+.teacher-galleon-pages { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px; color:#f6f8ff; font-size:14px; text-align:center; }
+.teacher-galleon-pages button { min-height:36px; padding:6px 12px; border:1px solid #d9b56d; border-radius:7px; background:#bd8b36; color:#201509; font:700 14px Arial,sans-serif; cursor:pointer; }
+.teacher-galleon-pages button:disabled { opacity:.45; cursor:default; }
 @media (max-width:1050px) { .teacher-galleon-history li { grid-template-columns:32px minmax(0,1fr); } .teacher-galleon-stats { grid-column:1/-1; } }
 @media (max-width:560px) { .teacher-galleon-history { padding:10px; } .teacher-galleon-history header { flex-wrap:wrap; } .teacher-galleon-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .teacher-exemptions { padding:12px; border:1px solid #b9975c; border-radius:10px; background:#203548; color:#fff4dc; }
