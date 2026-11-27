@@ -614,6 +614,12 @@ noviembre se cargaron directamente en la base de 9ABis. El CSV fuente está excl
 de Git porque contiene datos personales de alumnos. Si todavía no hay marcas para un alumno,
 Inicio muestra un aviso y guiones en lugar de cifras que parezcan definitivas.
 
+Aplicar `supabase/migrations/20261127_attendance_free_days.sql` para cerrar como
+asistencia los días hábiles programados que ya terminaron sin ninguna marca de lista.
+No se completan sábados, domingos ni fechas con al menos una marca. El maestro puede
+seguir corrigiendo registros y exportar el parcial a Excel: `.` es asistencia,
+`x` es falta y `J` es falta justificada.
+
 ### Identidad y perfil del alumno
 
 Aplicar `supabase/migrations/20261117_profile_real_names.sql` antes de publicar el

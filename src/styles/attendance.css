@@ -4,6 +4,7 @@
 .attendance-overlay { position:fixed; inset:0; z-index:85; display:grid; place-items:center; padding:12px; background:#080b16db; backdrop-filter:blur(6px); }
 .attendance-card { display:flex; flex-direction:column; gap:12px; width:min(100%,1050px); max-height:calc(100dvh - 24px); padding:18px; overflow:auto; border:1px solid #d9aa56; border-radius:14px; background:#15283d; color:#f4f8ff; font:15px/1.4 Arial,sans-serif; }
 .attendance-card > header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.attendance-header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
 .attendance-card h2 { margin:0; color:#ffe1a0; font:700 28px/1.15 Arial,sans-serif; }
 .attendance-card p { margin:5px 0; color:#e4effc; }
 .attendance-card button { min-height:38px; padding:7px 11px; border:1px solid #bca878; border-radius:7px; background:#223d54; color:#fff; font:700 14px/1.2 Arial,sans-serif; cursor:pointer; }

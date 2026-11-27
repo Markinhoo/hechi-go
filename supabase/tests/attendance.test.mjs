@@ -69,5 +69,17 @@ test('teacher records attendance, student sees own absences, card justifies, res
     assert.equal((await q('select asistencia_periodo from hechi.clases')).asistencia_periodo,2);
     assert.equal((await q("select hechi.asistencia_estado('TEST') data")).data.registros.length,0);
     assert.equal((await q('select count(*)::integer n from hechi.asistencia_registros')).n,5);
+
+    await db.exec(await readFile(new URL('../migrations/20261127_attendance_free_days.sql',import.meta.url),'utf8'));
+    await db.exec(`insert into hechi.asistencia_dias(clase_id,periodo,fecha) values
+      ('${classId}',2,'2026-11-22'),('${classId}',2,'2026-11-23'),('${classId}',2,'2026-11-24')`);
+    await db.exec(`insert into hechi.asistencia_registros(clase_id,periodo,fecha,alumno_id,estado)
+      values('${classId}',2,'2026-11-24','${first}','falta')`);
+    const cierre=(await q("select hechi.asistencia_estado('TEST') data")).data.registros;
+    assert.equal(cierre.filter(r=>r.fecha==='2026-11-23' && r.estado==='presente').length,2);
+    assert.equal(cierre.filter(r=>r.fecha==='2026-11-22').length,0);
+    assert.equal(cierre.filter(r=>r.fecha==='2026-11-24').length,1);
+    assert.match(cierre.find(r=>r.fecha==='2026-11-23')?.nota || '',/Día libre/);
+    assert.equal((await q("select hechi.asistencia_estado('TEST') data")).data.registros.length,3);
   } finally {await db.close();}
 });

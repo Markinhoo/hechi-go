@@ -62,6 +62,24 @@ export default function AttendancePanel({ sesion, alumnos = [], onClose }) {
     const resultado=await ejecutar('asistencia_pasar_lista',{p_presentes:presentes},'Lista guardada. Los alumnos sin marcar quedaron con falta.');
     if (resultado) setPresentes(resultado.registros.filter(r => r.fecha === fecha && r.estado === 'presente').map(r => r.alumnoId));
   };
+  const exportarExcel = async () => {
+    if (!datos || ocupado) return;
+    setOcupado(true);
+    setError('');
+    try {
+      const { generarExcelAsistencia } = await import('../../utils/attendanceExcel');
+      const contenido = await generarExcelAsistencia(datos);
+      const url = URL.createObjectURL(new Blob([contenido], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const enlace = document.createElement('a');
+      enlace.href = url;
+      enlace.download = `asistencias-parcial-${datos.periodo}-${sesion.token}.xlsx`;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (fallo) { setError(fallo.message || 'No se pudo crear el archivo de Excel.'); }
+    finally { setOcupado(false); }
+  };
   const buscarRegistro = (alumnoId,dia) => registros.find(r => r.alumnoId === alumnoId && r.fecha === dia);
   if(!maestro)return <section className='attendance-student' aria-label='Mi asistencia'>
     <h3>Mi asistencia del parcial</h3>
@@ -78,7 +96,7 @@ export default function AttendancePanel({ sesion, alumnos = [], onClose }) {
 
   return <div className='attendance-overlay' role='dialog' aria-modal='true' aria-labelledby='attendance-title'>
     <section className='attendance-card'>
-      <header><div><h2 id='attendance-title'>Pasar lista</h2><p>{fechaTexto(fecha)} · Marca a quienes asistieron. Los demás tendrán falta al guardar.</p></div><button type='button' onClick={onClose} aria-label='Cerrar asistencias'>Cerrar</button></header>
+      <header><div><h2 id='attendance-title'>Pasar lista</h2><p>{fechaTexto(fecha)} · Marca a quienes asistieron. Los demás tendrán falta al guardar.</p></div><div className='attendance-header-actions'><button type='button' disabled={!datos || ocupado} onClick={() => void exportarExcel()}>Exportar Excel</button><button type='button' onClick={onClose} aria-label='Cerrar asistencias'>Cerrar</button></div></header>
       {error && <p className='attendance-error' role='alert'>{error}</p>}
       {aviso && <p className='attendance-notice' role='status'>{aviso}</p>}
       {!datos ? <p>Cargando lista…</p> : <>

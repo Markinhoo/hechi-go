@@ -1248,7 +1248,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
   })();
 
   return (
-    <main className={'game-shell app-fixed mobile-scroll-page ' + (sesion.tipo === 'alumno' ? 'student-view' : 'teacher-view') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'arena' ? ' arena-focus' : '')}>
+    <main className={'game-shell app-fixed mobile-scroll-page ' + (sesion.tipo === 'alumno' ? 'student-view' : 'teacher-view') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'arena' ? ' arena-focus' : '') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'kahoot' ? ' kahoot-focus' : '')}>
       {((sesion.tipo === 'alumno' ? studentTab : teacherTab) !== 'arena' || (sesion.tipo === 'maestro' && !arenaMobile)) && <header className='hero compact-hero house-cup-hero' style={heroStyle}>
         <div>
           {sesion.tipo === 'maestro' && <span className='eyebrow'><FaWandMagicSparkles /> Vista maestro</span>}

@@ -1,4 +1,5 @@
 .kahoot-panel {
+  min-width: 0;
   width: min(100%, 1100px);
   justify-self: center;
   display: grid;
@@ -204,6 +205,7 @@
 }
 
 .kahoot-options button {
+  min-width: 0;
   display: grid;
   grid-template-columns: 42px 1fr;
   align-items: center;
@@ -216,6 +218,14 @@
   border: 1px solid rgba(255,214,109,.38);
   font-size: clamp(19px, 1.35vw, 24px);
   line-height: 1.22;
+}
+
+.kahoot-live h2,
+.kahoot-options button span,
+.kahoot-results article span,
+.kahoot-draft article strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .kahoot-options button:nth-child(2) { background: linear-gradient(120deg,#174b7a,#1b101d); }
@@ -350,3 +360,38 @@
 .kahoot-podium-place b { font-size: 32px; }
 .kahoot-podium-place small { color: #fff7df; }
 @media(max-width: 650px) { .kahoot-podium .kahoot-podium-place { flex-basis: 100%; max-width: none; min-height: 0; } .kahoot-podium .place-1 { order: -1; } }
+
+/* On desktop the fixed app frame otherwise clips long Kahoot drafts and results. */
+@media (min-width: 761px) {
+  html:has(.kahoot-focus),
+  body:has(.kahoot-focus),
+  #root:has(.kahoot-focus),
+  .magic-surface:has(> .kahoot-focus) {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+  }
+
+  .game-shell.app-fixed.kahoot-focus {
+    display: block !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .teacher-view.kahoot-focus .teacher-desktop-tabs-area {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .kahoot-focus .kahoot-panel,
+  .teacher-view.kahoot-focus .teacher-desktop-tabs-area > .kahoot-panel {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin-inline: auto !important;
+    overflow: visible !important;
+  }
+}
