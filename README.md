@@ -422,6 +422,16 @@ Solo el rol authenticated puede ejecutar la función.
     node --test supabase/tests/teacher_galleons.test.mjs
     node --test tests/ui/galleons.test.mjs
 
+La vista «Puntajes y galeones» incluye un historial ordenado por el total reunido,
+con gasto, saldo y bestias compradas sobre el total del catálogo. Aplicar
+`supabase/migrations/20261127_galleon_history.sql` antes de publicar esta vista.
+El punto de partida estima el gasto anterior con las bestias actuales a precios
+actuales y lo suma al saldo existente; se muestra con `≈`. Desde entonces las
+ganancias, compras y pérdidas netas por apuestas se contabilizan con importes reales.
+El reinicio de prueba del bestiario también reinicia estos contadores.
+
+    node --test supabase/tests/galleon_history.test.mjs
+
 ### Protección de Patronus frente a Confundo
 
 Aplicar `supabase/migrations/20261006_c_patronus_confundo.sql` y publicar el

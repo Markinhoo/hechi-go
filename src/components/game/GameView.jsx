@@ -14,6 +14,7 @@ import AttendancePanel from './AttendancePanel';
 import DuelArena from './DuelArena';
 import TeacherPointsControl from './TeacherPointsControl';
 import HouseScoresTable from './HouseScoresTable';
+import TeacherGalleonHistory from './TeacherGalleonHistory';
 import ScoreHistory from './ScoreHistory';
 import PeriodBackups from './PeriodBackups';
 import ConnectionStatus from '../ui/ConnectionStatus';
@@ -1100,6 +1101,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
   const teacherScoresPanel = <div className='teacher-scores-combined'>
     <h2>Puntajes y galeones</h2>
     {houseBoard}
+    <TeacherGalleonHistory token={sesion.token} refreshKey={estado.alumnos.map(a => `${a.id}:${a.galeones}:${a.bestiario?.length || 0}`).join('|')} />
     <details className='teacher-exemptions'>
       <summary>Exenciones del bestiario ({estado.alumnos.filter(a => a.exencionBestiario === 'pendiente').length} pendientes)</summary>
       {estado.alumnos.filter(a => ['pendiente','autorizada'].includes(a.exencionBestiario)).map(a =>
@@ -1230,7 +1232,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
       return {
         title: 'Reiniciar pruebas',
         eyebrow: estado.nombre || 'Clase',
-        description: 'Se borrarán el bestiario y los galeones de todos los alumnos. Las casas, puntos y usuarios se conservan.',
+        description: 'Se borrarán el bestiario, los galeones y su historial acumulado de todos los alumnos. Las casas, puntos y usuarios se conservan.',
         confirmText: 'Reiniciar bestiario',
         variant: 'warning'
       };
