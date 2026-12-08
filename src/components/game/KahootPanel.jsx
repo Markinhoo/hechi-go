@@ -46,16 +46,17 @@ function KahootPanel({ sesion, estado, setEstado, setMensaje }) {
     [opcion]: kahootRespuestas.filter((respuesta) => respuesta.opcion === opcion)
   }), {});
   const kahootRanking = Object.values((kahootPreguntas || []).flatMap((pregunta) => pregunta.respuestas || []).reduce((resumen, respuesta) => {
-    const previo = resumen[respuesta.alumnoId] || { alumnoId: respuesta.alumnoId, alumno: respuesta.alumno, casaId: respuesta.casaId, aciertos: 0, tiempo: 0, puntosRapidez: 0 };
+    const previo = resumen[respuesta.alumnoId] || { alumnoId: respuesta.alumnoId, alumno: respuesta.alumno, casaId: respuesta.casaId, aciertos: 0, tiempo: 0, puntosRapidez: 0, respuestas: 0 };
     resumen[respuesta.alumnoId] = {
       ...previo,
       aciertos: previo.aciertos + (respuesta.correcta ? 1 : 0),
       tiempo: previo.tiempo + respuesta.tiempoMs,
-      puntosRapidez: previo.puntosRapidez + (respuesta.correcta ? Math.max(0, 20000 - respuesta.tiempoMs) : 0)
+      puntosRapidez: previo.puntosRapidez + (respuesta.correcta ? Math.max(0, 20000 - respuesta.tiempoMs) : 0),
+      respuestas: previo.respuestas + 1
     };
     return resumen;
-  }, {})).sort((a, b) => b.aciertos - a.aciertos || b.puntosRapidez - a.puntosRapidez || a.tiempo - b.tiempo || a.alumnoId.localeCompare(b.alumnoId));
-  const kahootGanadoresPremio = kahootRanking.filter((item) => item.aciertos > 0).slice(0, 3);
+  }, Object.fromEntries(kahootParticipantes.map((alumno) => [alumno.id, { alumnoId: alumno.id, alumno: alumno.nombre, casaId: alumno.casaId, aciertos: 0, tiempo: 0, puntosRapidez: 0, respuestas: 0 }])))).sort((a, b) => b.aciertos - a.aciertos || b.puntosRapidez - a.puntosRapidez || b.respuestas - a.respuestas || a.tiempo - b.tiempo || a.alumnoId.localeCompare(b.alumnoId));
+  const kahootPodio = kahootRanking.slice(0, 3);
 
   const actualizarKahootForm = (campo, valor) => {
     setKahootForm((actual) => ({ ...actual, [campo]: valor }));
@@ -348,18 +349,22 @@ const kahootFormPanel = (kahootPuedeAgregarPreguntas || kahootEditandoId) && (
       {kahoot?.estado === 'finalizada' && (
         <div className='kahoot-ranking'>
           <h2>Ganadores</h2>
-          {kahootGanadoresPremio.length === 0 && <p className='empty'>No hubo respuestas correctas para premiar.</p>}
+          {kahootRanking.every((item) => item.aciertos === 0) && <p className='empty'>No hubo respuestas correctas para premiar.</p>}
           <div className='kahoot-podium'>
-            {[kahootGanadoresPremio[1], kahootGanadoresPremio[0], kahootGanadoresPremio[2]].map((item, podiumIndex) => item && (
+            {[kahootPodio[1], kahootPodio[0], kahootPodio[2]].map((item, podiumIndex) => item && (
               <article className={`kahoot-podium-place place-${podiumIndex === 1 ? 1 : podiumIndex === 0 ? 2 : 3}`} key={item.alumnoId}>
                 <div className='kahoot-podium-avatar'>{kahootFotos[item.alumnoId] ? <img src={kahootFotos[item.alumnoId]} alt={`Foto de ${item.alumno}`} /> : <span>{item.alumno?.charAt(0) || '?'}</span>}</div>
                 <b>{podiumIndex === 1 ? '🥇' : podiumIndex === 0 ? '🥈' : '🥉'}</b>
                 <strong>{item.alumno}</strong>
                 <span>{item.aciertos} aciertos · {item.puntosRapidez.toLocaleString('es-MX')} puntos de rapidez</span>
-                <small>Premio: {podiumIndex === 1 ? 3 : podiumIndex === 0 ? 2 : 1} {podiumIndex === 2 ? 'oportunidad' : 'oportunidades'}</small>
+                <small>{item.aciertos > 0 ? `Premio: ${podiumIndex === 1 ? 3 : podiumIndex === 0 ? 2 : 1} ${podiumIndex === 2 ? 'oportunidad' : 'oportunidades'}` : 'Sin premio'}</small>
               </article>
             ))}
           </div>
+          {kahootRanking.length > 3 && <div className='kahoot-resto'><h3>Clasificación completa</h3><ol start={4}>{kahootRanking.slice(3).map((item) => <li key={item.alumnoId}>
+            <span className='kahoot-resto-avatar'>{kahootFotos[item.alumnoId] ? <img src={kahootFotos[item.alumnoId]} alt='' /> : item.alumno?.charAt(0) || '?'}</span>
+            <strong>{item.alumno}</strong><span>{item.aciertos} aciertos</span><span>{item.puntosRapidez.toLocaleString('es-MX')} puntos</span>
+          </li>)}</ol></div>}
           {sesion.tipo === 'maestro' && <button type='button' onClick={nuevaActividadKahoot}>Nueva actividad</button>}
         </div>
       )}

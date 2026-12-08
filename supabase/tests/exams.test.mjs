@@ -77,5 +77,15 @@ test('teacher publishes, student submits, leaving blocks with zero and teacher a
   data=await manage(null,null,draftId,true);
   assert.deepEqual(data.map(exam=>exam.id),[draftId]);
   assert.equal(await q('select count(*)::integer as data from hechi.examenes where clase_id=$1',[otherClass]),1);
+  await db.exec(await readFile(new URL('../migrations/20261208_exam_delete.sql',import.meta.url),'utf8'));
+  await assert.rejects(q("select hechi.examen_eliminar('TEST',$1) as data",[otherExam[0].id]),/no encontrado/);
+  await db.query("select set_config('request.jwt.claim.sub','',false)");
+  await assert.rejects(q("select hechi.examen_eliminar('TEST',$1) as data",[draftId]),/Solo el maestro/);
+  await student('iniciar',draftId);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[teacher]);
+  data=await q("select hechi.examen_eliminar('TEST',$1) as data",[draftId]);
+  assert.equal(data.length,0);
+  assert.equal(await q('select count(*)::integer as data from hechi.intentos_examen where examen_id=$1',[draftId]),0);
+  assert.equal(await q('select count(*)::integer as data from hechi.examenes where clase_id=$1',[otherClass]),1);
  }finally{await db.close();}
 });

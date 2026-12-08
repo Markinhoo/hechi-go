@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {FaFileExcel,FaRotateRight} from 'react-icons/fa6';
+import {FaFileExcel,FaRotateRight,FaTrashCan} from 'react-icons/fa6';
 import {db} from '../../services/hechiApi';
 import '../../styles/exams.css';
 
@@ -48,6 +48,15 @@ export default function ExamPanel({sesion}) {
   if(failure)throw new Error(failure.message);
   setExams(data||[]);
  }catch(e){setError(e.message);}finally{setBusy(false);}};
+ const eliminar=async(exam)=>{
+  if(!window.confirm(`¿Eliminar el examen «${exam.titulo}» y todos sus resultados? Esta acción no se puede deshacer.`))return;
+  setBusy(true);setError('');
+  try{
+   const {data,error:failure}=await db.rpc('examen_eliminar',{p_token:sesion.token,p_examen:exam.id});
+   if(failure)throw new Error(failure.message);
+   setExams(data||[]);
+  }catch(e){setError(e.message);}finally{setBusy(false);}
+ };
  const exportarExcel=async(exam)=>{setExporting(exam.id);setError('');try{
   const {data,error:failure}=await db.rpc('examen_maestro',args);
   if(failure)throw new Error(failure.message);
@@ -73,7 +82,7 @@ export default function ExamPanel({sesion}) {
     </article>)}<button disabled={busy||!title.trim()} onClick={()=>void save(false)}>Guardar borrador</button><button disabled={busy||!title.trim()} onClick={()=>void save(true)}>Publicar examen</button></>}
   </div>}
   {exams.map(exam=><article key={exam.id} className="exam-entry"><h3>{teacher ? exam.titulo : 'Examen parcial'}</h3><p>{exam.total??exam.preguntas.length} preguntas{teacher?` · ${exam.publicado?'Publicado':'Borrador'}`:''}</p>
-   {teacher?<><div className='exam-entry-actions'><button disabled={busy} onClick={()=>void run('',{p_id:exam.id,p_publicado:!exam.publicado})}>{exam.publicado?'Ocultar':'Publicar'}</button>{exam.publicado&&<button type='button' disabled={busy||Boolean(exporting)} onClick={()=>void exportarExcel(exam)}><FaFileExcel aria-hidden='true' /> {exporting===exam.id?'Generando…':'Excel'}</button>}</div>
+   {teacher?<><div className='exam-entry-actions'><button disabled={busy} onClick={()=>void run('',{p_id:exam.id,p_publicado:!exam.publicado})}>{exam.publicado?'Ocultar':'Publicar'}</button>{exam.publicado&&<button type='button' disabled={busy||Boolean(exporting)} onClick={()=>void exportarExcel(exam)}><FaFileExcel aria-hidden='true' /> {exporting===exam.id?'Generando…':'Excel'}</button>}<button type='button' className='exam-delete-button' disabled={busy||Boolean(exporting)} onClick={()=>void eliminar(exam)} aria-label={`Eliminar examen ${exam.titulo}`}><FaTrashCan aria-hidden='true' /> Eliminar</button></div>
     {exam.intentos?.slice().sort((a,b)=>(a.nombre||a.usuario||'').localeCompare(b.nombre||b.usuario||'','es',{sensitivity:'base'})).map(attempt=><div className="exam-attempt" key={attempt.alumnoId}>
       <span><strong>{attempt.nombre}</strong><small>{attempt.estado==='disponible'?'Disponible · Sin presentar':attempt.estado==='en_curso'?'En curso':`${attempt.estado} · ${attempt.aciertos}/${attempt.total}`}{attempt.motivo&&` · ${attempt.motivo}`}</small></span>
       {exam.publicado&&attempt.puedeExentar&&<button type='button' className='exam-exempt-button' disabled={busy} aria-label={`Exentar a ${attempt.nombre} con ${attempt.total}/${attempt.total}`} title={`Exentar: ${attempt.total}/${attempt.total}`} onClick={()=>void exentar(exam,attempt)}>Exentar · {attempt.total}/{attempt.total}</button>}
