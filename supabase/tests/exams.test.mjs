@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {PGlite,schema,migration,manual,teacher,first} from './score_fixture.mjs';
+import {PGlite,schema,migration,manual,teacher,classId,first,ale} from './score_fixture.mjs';
 test('teacher publishes, student submits, leaving blocks with zero and teacher authorizes retry',async()=>{
  const db=new PGlite();try{
   await db.exec(schema);await db.exec(migration);await db.exec(manual);
   for(const name of ['20260924_zzz_duel_arena.sql','20261117_exams.sql']) await db.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
   await db.exec("alter table hechi.clases add column asistencia_periodo integer not null default 1; alter table hechi.alumnos add column nombre_real text; update hechi.alumnos set nombre_real=case when nombre='Alumno' then 'Ana' else 'Zoe' end;");
   await db.exec(await readFile(new URL('../migrations/20261117_exams_by_period.sql',import.meta.url),'utf8'));
+  await db.exec(`insert into hechi.examenes(clase_id,periodo,titulo,preguntas,publicado,updated_at)
+    values('${classId}',1,'Viejo 1','[{}]',true,now()-interval '2 days'),
+          ('${classId}',1,'Viejo 2','[{}]',true,now()-interval '1 day');`);
+  await db.exec(await readFile(new URL('../migrations/20261208_exams_single_per_class_exempt.sql',import.meta.url),'utf8'));
+  assert.equal((await db.query('select count(*)::integer as total from hechi.examenes where clase_id=$1',[classId])).rows[0].total,1);
   const q=async(sql,args=[])=>(await db.query(sql,args)).rows[0]?.data;
   const student=(action='ver',id=null,answers=null)=>q("select hechi.examen_alumno('TEST',$1,'12345',$2,$3,$4::jsonb) as data",[first,action,id,JSON.stringify(answers)]);
   const manage=(title=null,questions=null,id=null,published=null,authorize=null)=>q("select hechi.examen_maestro('TEST',$1,$2::jsonb,$3,$4,$5) as data",[title,questions===null?null:JSON.stringify(questions),id,published,authorize]);
@@ -17,8 +22,17 @@ test('teacher publishes, student submits, leaving blocks with zero and teacher a
   let data=await manage('Desarrollo Web Integral',questions,null,true);const id=data[0].id;
   assert.deepEqual(data[0].intentos.map(i=>i.nombre),['Ana','Zoe']);
   assert.equal(data[0].intentos.length,2);
+  assert.equal(data[0].intentos.find(i=>i.alumnoId===ale).puedeExentar,true);
+  data=(await q("select hechi.examen_exentar('TEST',$1,$2) as data",[id,ale]));
+  assert.equal(data[0].intentos.find(i=>i.alumnoId===ale).estado,'exento');
+  assert.equal(data[0].intentos.find(i=>i.alumnoId===ale).aciertos,questions.length);
+  await assert.rejects(q("select hechi.examen_exentar('TEST',$1,$2) as data",[id,ale]),/no ha presentado/);
   await db.query("select set_config('request.jwt.claim.sub','',false)");
   data=await student();assert.equal(data[0].preguntas[0].correcta,undefined);
+  await assert.rejects(q("select hechi.examen_exentar('TEST',$1,$2) as data",[id,first]),/maestro/);
+  data=await q("select hechi.examen_alumno('TEST',$1,'12345') as data",[ale]);
+  assert.equal(data[0].intento.estado,'exento');
+  assert.equal(data[0].intento.aciertos,questions.length);
   await student('iniciar',id);await assert.rejects(student('iniciar',id),/requiere autorización/);
   await student('pulso',id,{'0':1,'1':0});await student('finalizar',id);
   data=await student();assert.equal(data[0].intento.aciertos,1);assert.equal(data[0].preguntas[0].correcta,0);
@@ -26,6 +40,8 @@ test('teacher publishes, student submits, leaving blocks with zero and teacher a
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[teacher]);data=await manage(null,null,id,null,first);
   assert.equal(data[0].intentos.length,2);
   assert.equal(data[0].intentos.find(i=>i.alumnoId===first).estado,'disponible');
+  assert.equal(data[0].intentos.find(i=>i.alumnoId===first).puedeExentar,false);
+  await assert.rejects(q("select hechi.examen_exentar('TEST',$1,$2) as data",[id,first]),/no ha presentado/);
   await db.query("select set_config('request.jwt.claim.sub','',false)");await student('iniciar',id);await student('incidente',id);
   data=await student();assert.equal(data[0].intento.estado,'bloqueado');assert.equal(data[0].intento.aciertos,0);assert.equal(data[0].preguntas[0].correcta,undefined);
   await assert.rejects(student('iniciar',id),/requiere autorización/);
@@ -34,7 +50,7 @@ test('teacher publishes, student submits, leaving blocks with zero and teacher a
   await db.query("select set_config('request.jwt.claim.sub','',false)");await student('iniciar',id);
   await db.query("update hechi.intentos_examen set pulso_at=now()-interval '26 seconds' where examen_id=$1 and estado='en_curso'",[id]);
   data=await student();assert.equal(data[0].intento.estado,'bloqueado');assert.equal(data[0].intento.aciertos,0);
-  assert.equal((await q('select count(*)::integer as data from hechi.intentos_examen where examen_id=$1',[id])),3);
+  assert.equal((await q('select count(*)::integer as data from hechi.intentos_examen where examen_id=$1',[id])),4);
   assert.equal((await q('select count(*)::integer as data from hechi.intentos_examen where examen_id=$1 and estado=\'finalizado\'',[id])),1);
   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[teacher]);
   data=await manage();
@@ -42,10 +58,24 @@ test('teacher publishes, student submits, leaving blocks with zero and teacher a
   assert.equal(data[0].intentos.find(i=>i.alumnoId===first).estado,'bloqueado');
   await db.query("update hechi.clases set asistencia_periodo=2 where token='TEST'");
   data=await manage();assert.equal(data.length,0);
+  const otherClass='00000000-0000-0000-0000-000000000009';
+  await db.query("insert into hechi.clases(id,token,created_by,asistencia_periodo) values($1,'OTHER',$2,1)",[otherClass,teacher]);
+  const otherExam=await q("select hechi.examen_maestro('OTHER',$1,$2::jsonb,null,true,null) as data",['Otra clase',JSON.stringify(questions)]);
+  assert.equal(otherExam.length,1);
   data=await manage('Nuevo parcial',questions,null,true);assert.equal(data.length,1);
   assert.notEqual(data[0].id,id);
+  assert.equal(await q('select count(*)::integer as data from hechi.examenes where clase_id=$1',[classId]),1);
+  assert.equal(await q('select count(*)::integer as data from hechi.intentos_examen where examen_id=$1',[id]),0);
+  assert.equal(await q('select count(*)::integer as data from hechi.examenes where clase_id=$1',[otherClass]),1);
   await db.query("select set_config('request.jwt.claim.sub','',false)");
   data=await student();assert.equal(data.length,1);assert.equal(data[0].id!==id,true);
   await assert.rejects(student('iniciar',id),/no disponible/);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false)",[teacher]);
+  data=await manage('Borrador',questions,null,false);
+  const draftId=data.find(exam=>exam.titulo==='Borrador').id;
+  assert.equal(data.length,2);
+  data=await manage(null,null,draftId,true);
+  assert.deepEqual(data.map(exam=>exam.id),[draftId]);
+  assert.equal(await q('select count(*)::integer as data from hechi.examenes where clase_id=$1',[otherClass]),1);
  }finally{await db.close();}
 });

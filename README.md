@@ -587,6 +587,17 @@ Esto no sustituye supervisión presencial para un examen de alto impacto.
 
     node --test supabase/tests/exams.test.mjs
 
+Aplicar `supabase/migrations/20261208_exams_single_per_class_exempt.sql` antes de
+publicar la nueva vista. Al publicar un examen, se eliminan los anteriores y sus
+intentos de esa misma clase; los exámenes de otras clases permanecen. Un borrador
+no sustituye al examen vigente hasta que se publique. Si ya había varios exámenes
+publicados en una clase, la migración conserva el más reciente. El maestro puede
+exentar a quien nunca haya iniciado ese examen y asignarle todos los aciertos.
+El Excel de resultados incluye a todos los alumnos, con calificación vacía para
+quienes aún no lo presentaron y calificación completa para los exentos.
+
+    node --test supabase/tests/exams.test.mjs tests/ui/examResultsExcel.test.mjs
+
 ### Kahoot desde Word y podio con fotos (17 de noviembre)
 
 Aplicar `supabase/migrations/20261117_kahoot_word_timing_podium.sql` antes de publicar

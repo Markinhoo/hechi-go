@@ -1,11 +1,11 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {FaRotateRight} from 'react-icons/fa6';
+import {FaFileExcel,FaRotateRight} from 'react-icons/fa6';
 import {db} from '../../services/hechiApi';
 import '../../styles/exams.css';
 
 export default function ExamPanel({sesion}) {
  const teacher=sesion.tipo==='maestro';
- const [exams,setExams]=useState([]),[draft,setDraft]=useState(null),[title,setTitle]=useState(''),[active,setActive]=useState(null),[answers,setAnswers]=useState({}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [exams,setExams]=useState([]),[draft,setDraft]=useState(null),[title,setTitle]=useState(''),[active,setActive]=useState(null),[answers,setAnswers]=useState({}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[exporting,setExporting]=useState(null);
  const activeRef=useRef(null),sent=useRef(false);
  const startedHere=useRef(false);
  const resumeKey=`hechi-exam-active-${sesion.alumnoId}`;
@@ -43,6 +43,25 @@ export default function ExamPanel({sesion}) {
  const choose=async(index,choice)=>{const next={...answers,[index]:choice};setAnswers(next);const data=await run('pulso',{p_examen:active,p_respuestas:next});if(!data) incident('No se pudo guardar la respuesta.');};
  const loadWord=async(file)=>{setError('');try{const {examFromWord}=await import('../../utils/examWord');const questions=await examFromWord(file);setDraft(questions);setTitle('Examen parcial');}catch(e){setError(e.message);}};
  const save=async(publish)=>{if(!draft)return;const result=await run('',{p_titulo:title,p_preguntas:draft,p_publicado:publish});if(result){setDraft(null);setTitle('');}};
+ const exentar=async(exam,attempt)=>{setBusy(true);setError('');try{
+  const {data,error:failure}=await db.rpc('examen_exentar',{p_token:sesion.token,p_examen:exam.id,p_alumno:attempt.alumnoId});
+  if(failure)throw new Error(failure.message);
+  setExams(data||[]);
+ }catch(e){setError(e.message);}finally{setBusy(false);}};
+ const exportarExcel=async(exam)=>{setExporting(exam.id);setError('');try{
+  const {data,error:failure}=await db.rpc('examen_maestro',args);
+  if(failure)throw new Error(failure.message);
+  setExams(data||[]);
+  const actualizado=(data||[]).find(item=>item.id===exam.id);
+  if(!actualizado)throw new Error('El examen ya no está disponible. Actualiza la vista.');
+  const {generarExcelResultadosExamen}=await import('../../utils/examResultsExcel');
+  const contenido=await generarExcelResultadosExamen(actualizado);
+  const url=URL.createObjectURL(new Blob([contenido],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const enlace=document.createElement('a');
+  enlace.href=url;enlace.download=`resultados-examen-${sesion.token}.xlsx`;
+  document.body.appendChild(enlace);enlace.click();enlace.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }catch(e){setError(e.message||'No se pudo crear el archivo de Excel.');}finally{setExporting(null);}};
  return <section className="exam-panel panel student-tab-panel" aria-label="Exámenes">
   <h2>Exámenes</h2>
   {error&&<p role="alert" className="exam-alert">{error}</p>}
@@ -54,12 +73,14 @@ export default function ExamPanel({sesion}) {
     </article>)}<button disabled={busy||!title.trim()} onClick={()=>void save(false)}>Guardar borrador</button><button disabled={busy||!title.trim()} onClick={()=>void save(true)}>Publicar examen</button></>}
   </div>}
   {exams.map(exam=><article key={exam.id} className="exam-entry"><h3>{teacher ? exam.titulo : 'Examen parcial'}</h3><p>{exam.total??exam.preguntas.length} preguntas{teacher?` · ${exam.publicado?'Publicado':'Borrador'}`:''}</p>
-   {teacher?<><button disabled={busy} onClick={()=>void run('',{p_id:exam.id,p_publicado:!exam.publicado})}>{exam.publicado?'Ocultar':'Publicar'}</button>
-    {exam.intentos?.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es',{sensitivity:'base'})).map(attempt=><div className="exam-attempt" key={attempt.alumnoId}>
+   {teacher?<><div className='exam-entry-actions'><button disabled={busy} onClick={()=>void run('',{p_id:exam.id,p_publicado:!exam.publicado})}>{exam.publicado?'Ocultar':'Publicar'}</button>{exam.publicado&&<button type='button' disabled={busy||Boolean(exporting)} onClick={()=>void exportarExcel(exam)}><FaFileExcel aria-hidden='true' /> {exporting===exam.id?'Generando…':'Excel'}</button>}</div>
+    {exam.intentos?.slice().sort((a,b)=>(a.nombre||a.usuario||'').localeCompare(b.nombre||b.usuario||'','es',{sensitivity:'base'})).map(attempt=><div className="exam-attempt" key={attempt.alumnoId}>
       <span><strong>{attempt.nombre}</strong><small>{attempt.estado==='disponible'?'Disponible · Sin presentar':attempt.estado==='en_curso'?'En curso':`${attempt.estado} · ${attempt.aciertos}/${attempt.total}`}{attempt.motivo&&` · ${attempt.motivo}`}</small></span>
+      {exam.publicado&&attempt.puedeExentar&&<button type='button' className='exam-exempt-button' disabled={busy} aria-label={`Exentar a ${attempt.nombre} con ${attempt.total}/${attempt.total}`} title={`Exentar: ${attempt.total}/${attempt.total}`} onClick={()=>void exentar(exam,attempt)}>Exentar · {attempt.total}/{attempt.total}</button>}
       {exam.publicado&&['bloqueado','finalizado'].includes(attempt.estado)&&<button type='button' className='exam-retry-button' disabled={busy} aria-label={'Habilitar otro intento para '+attempt.nombre} title={'Habilitar otro intento para '+attempt.nombre} onClick={()=>void run('',{p_id:exam.id,p_autorizar:attempt.alumnoId})}><FaRotateRight aria-hidden='true' /></button>}</div>)}
    </>:<>{!exam.intento||exam.intento.estado==='disponible'?<button disabled={busy||Boolean(active)} onClick={async()=>{const data=await run('iniciar',{p_examen:exam.id});if(data){activeRef.current=exam.id;sent.current=false;startedHere.current=true;localStorage.setItem(resumeKey,exam.id);setActive(exam.id);setAnswers({});}}}>Comenzar examen</button>:null}
     {exam.intento?.estado==='bloqueado'&&<p>Calificación: 0. Intento bloqueado. El maestro debe permitir otro intento.</p>}
+    {exam.intento?.estado==='exento'&&<p>Exento por el maestro. Calificación: {exam.total}/{exam.total} (100%).</p>}
     {exam.intento?.estado==='finalizado'&&<><p>Calificación: {exam.intento.aciertos}/{exam.total} ({Math.round(exam.intento.aciertos*100/exam.total)}%).</p><div className="exam-results">{exam.preguntas.map((q,i)=>{
       const correct=Number(exam.intento.respuestas[i])===q.correcta && exam.intento.respuestas[i]!==undefined;
       return <details key={i} className="exam-result" data-correct={correct}>
