@@ -5,9 +5,9 @@ import { db, supabase } from '../../services/hechiApi';
 import { calcularObjetivos, cargarLocal, generarToken, guardarLocal } from '../../utils/gameUtils';
 import ActionModal from '../ui/ActionModal';
 
-function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
+function MaestroAcceso({ onEntrar, onSalir, initialAuthUser = null, initialTab = 'crear', mensaje, setMensaje }) {
   const previo = cargarLocal(TEACHER_KEY);
-  const [authUser, setAuthUser] = useState(null);
+  const [authUser, setAuthUser] = useState(initialAuthUser);
   const [email, setEmail] = useState(previo?.email || '');
   const [password, setPassword] = useState('');
   const [grupo, setGrupo] = useState('9A');
@@ -21,7 +21,7 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
   const [nombreNuevo, setNombreNuevo] = useState('');
   const [renombrarError, setRenombrarError] = useState('');
   const [renombrarProcesando, setRenombrarProcesando] = useState(false);
-  const [teacherHomeTab, setTeacherHomeTab] = useState('crear');
+  const [teacherHomeTab, setTeacherHomeTab] = useState(initialTab);
   const [busquedaClase, setBusquedaClase] = useState('');
   const [indiceClase, setIndiceClase] = useState(0);
   const objetivos = useMemo(() => calcularObjetivos(Math.max(4, Number(total) || 4)), [total]);
@@ -100,7 +100,7 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
     if (error) return setMensaje(error.message);
     guardarLocal(TEACHER_KEY, { email: email.trim() });
     await cargarClases();
-    onEntrar(data);
+    onEntrar(data, authUser);
   };
 
   const abrirClase = async (clase) => {
@@ -109,7 +109,7 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
     const { data, error } = await db.rpc('login_maestro', { p_token: clase.token });
     if (error) return setMensaje(error.message);
     guardarLocal(TEACHER_KEY, { email: email.trim() });
-    onEntrar(data);
+    onEntrar(data, authUser);
   };
 
   const abrirNuevoParcial = (clase) => {

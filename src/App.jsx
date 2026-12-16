@@ -13,6 +13,8 @@ function App() {
   const [destellos, setDestellos] = useState([]);
   const [flashesPantalla, setFlashesPantalla] = useState([]);
   const [bienvenida, setBienvenida] = useState(null);
+  const [maestroAutenticado, setMaestroAutenticado] = useState(null);
+  const [pestanaMaestro, setPestanaMaestro] = useState('crear');
   const cerrarBienvenida = useCallback(() => setBienvenida(null), []);
 
   const crearDestello = (event, intenso = false) => {
@@ -58,7 +60,8 @@ function App() {
     }
   };
 
-  const entrarMaestro = (data) => {
+  const entrarMaestro = (data, usuario) => {
+    setMaestroAutenticado(usuario);
     setSesion({ tipo: 'maestro', token: data.token });
     setEstado(data);
     setModo('juego');
@@ -75,6 +78,8 @@ function App() {
   };
 
   const volverLoginPrincipal = () => {
+    setMaestroAutenticado(null);
+    setPestanaMaestro('crear');
     setBienvenida(null);
     setSesion(null);
     setEstado(null);
@@ -82,10 +87,19 @@ function App() {
     setMensaje('Sesion de maestro cerrada.');
   };
 
-  let contenido = <LoginAcceso onAlumno={entrarAlumno} onMaestro={() => setModo('maestro')} mensaje={mensaje} setMensaje={setMensaje} />;
+  const volverAClases = () => {
+    setSesion(null);
+    setEstado(null);
+    setBienvenida(null);
+    setPestanaMaestro('clases');
+    setModo('maestro');
+    setMensaje('');
+  };
+
+  let contenido = <LoginAcceso onAlumno={entrarAlumno} onMaestro={() => { setPestanaMaestro('crear'); setModo('maestro'); }} mensaje={mensaje} setMensaje={setMensaje} />;
 
   if (modo === 'maestro') {
-    contenido = <MaestroAcceso onEntrar={entrarMaestro} onSalir={volverLoginPrincipal} mensaje={mensaje} setMensaje={setMensaje} />;
+    contenido = <MaestroAcceso onEntrar={entrarMaestro} onSalir={volverLoginPrincipal} initialAuthUser={maestroAutenticado} initialTab={pestanaMaestro} mensaje={mensaje} setMensaje={setMensaje} />;
   } else if (modo === 'juego' && estado && sesion) {
     contenido = (
       <GameView
@@ -97,6 +111,7 @@ function App() {
         mensaje={mensaje}
         setMensaje={setMensaje}
         onCameraFlash={parpadearCamara}
+        onVolverClases={volverAClases}
       />
     );
   }

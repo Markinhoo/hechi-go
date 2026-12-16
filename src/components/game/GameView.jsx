@@ -23,7 +23,7 @@ import { descargarRespaldo } from '../../utils/periodBackup';
 import { moveProfilePhoto, saveProfilePhoto } from '../../utils/profilePhotoCache';
 import { esDuplicadoDeMochila, tieneCartaGuardada } from '../../utils/backpackCards';
 
-function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setMensaje, onCameraFlash }) {
+function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setMensaje, onCameraFlash, onVolverClases }) {
   const [arrastre, setArrastre] = useState({ activo: false, inicio: 0, inicioY: 0, startPos: 0, lastX: 0, lastTime: 0, velocity: 0 });
   const [posicionCarrusel, setPosicionCarrusel] = useState(estado.sobreActivo || 0);
   const [cartaAbierta, setCartaAbierta] = useState(null);
@@ -204,9 +204,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
           setAccionError(error.message);
           return;
         }
-        setSesion(null);
-        setEstado(null);
-        setModo('maestro');
+        onVolverClases();
         setMensaje('Clase eliminada.');
       }
 
@@ -949,7 +947,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
     flashSignalRef.current = signal;
   }, [estado.alumnos, onCameraFlash, sesion.alumnoId, sesion.tipo]);
 
-  const salir = () => protegerSalidaTabla(() => { setSesion(null); setEstado(null); setModo('inicio'); setCartaAbierta(null); setMensaje(''); });
+  const salir = () => protegerSalidaTabla(() => { if (sesion.tipo === 'maestro') onVolverClases(); else { setSesion(null); setEstado(null); setModo('inicio'); setCartaAbierta(null); setMensaje(''); } });
   const alumnoActual = sesion.tipo === 'alumno' ? estado.alumnos.find((alumno) => alumno.id === sesion.alumnoId) : null;
   const casaActual = obtenerCasa(alumnoActual?.casaId);
   const puntajeCasa = (casaId) => calcularPuntajeCasa(estado, casaId);
@@ -1267,7 +1265,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
           {sesion.tipo === 'maestro' && <button type='button' className='ghost teacher-mobile-action' onClick={() => setMostrarRespaldos(true)}>Respaldos</button>}
           {sesion.tipo === 'maestro' && <button type='button' className='ghost teacher-mobile-action' onClick={() => abrirAccionMaestro({ tipo: 'reiniciar-bestiario' })}>Reiniciar bestiario</button>}
           {sesion.tipo === 'maestro' && <button type='button' className='ghost danger-soft teacher-mobile-action' onClick={() => abrirAccionMaestro({ tipo: 'eliminar-clase' })}>Eliminar clase</button>}
-          <button type='button' className={'ghost' + (sesion.tipo === 'maestro' ? ' teacher-mobile-action' : '')} onClick={salir}>Salir</button>
+          <button type='button' className={'ghost' + (sesion.tipo === 'maestro' ? ' teacher-mobile-action' : '')} onClick={salir}>{sesion.tipo === 'maestro' ? 'Salir de clase' : 'Salir'}</button>
         </div>
       </header>}
 
@@ -1291,7 +1289,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
             <button type='button' onClick={() => { setTeacherMenuOpen(false); setMostrarRespaldos(true); }} aria-label='Respaldos' data-tooltip='Respaldos'><FaBookOpen /><span className='teacher-menu-label'>Respaldos</span></button>
             <button type='button' onClick={() => { setTeacherMenuOpen(false); abrirAccionMaestro({ tipo: 'reiniciar-bestiario' }); }} aria-label='Reiniciar bestiario' data-tooltip='Reiniciar bestiario'><FaWandMagicSparkles /><span className='teacher-menu-label'>Reiniciar bestiario</span></button>
             <button type='button' className='danger-soft' onClick={() => { setTeacherMenuOpen(false); abrirAccionMaestro({ tipo: 'eliminar-clase' }); }} aria-label='Eliminar clase' data-tooltip='Eliminar clase'><FaXmark /><span className='teacher-menu-label'>Eliminar clase</span></button>
-            <button type='button' onClick={() => { setTeacherMenuOpen(false); salir(); }} aria-label='Salir' data-tooltip='Salir'><FaDoorOpen /><span className='teacher-menu-label'>Salir</span></button>
+            <button type='button' onClick={() => { setTeacherMenuOpen(false); salir(); }} aria-label='Salir de clase' data-tooltip='Salir de clase'><FaDoorOpen /><span className='teacher-menu-label'>Salir de clase</span></button>
           </div>
         </aside>
       }
