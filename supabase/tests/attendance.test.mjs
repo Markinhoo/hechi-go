@@ -81,5 +81,20 @@ test('teacher records attendance, student sees own absences, card justifies, res
     assert.equal(cierre.filter(r=>r.fecha==='2026-11-24').length,1);
     assert.match(cierre.find(r=>r.fecha==='2026-11-23')?.nota || '',/Día libre/);
     assert.equal((await q("select hechi.asistencia_estado('TEST') data")).data.registros.length,3);
+    await db.exec(await readFile(new URL('../migrations/20261216_attendance_pause.sql',import.meta.url),'utf8'));
+    await q("insert into hechi.asistencia_dias(clase_id,periodo,fecha) values($1,2,timezone('America/Mexico_City',now())::date) on conflict do nothing",[classId]);
+    const pausa=(await q("select hechi.asistencia_controlar_parcial('TEST',false) data")).data;
+    assert.equal(pausa.pausado,true);
+    assert.equal(pausa.fechas.includes(today),false);
+    await assert.rejects(q("select hechi.asistencia_pasar_lista('TEST',array[]::uuid[])"),/Reanuda/);
+    await q("update hechi.asistencia_pausas set desde=timezone('America/Mexico_City',now())::date-2");
+    await q("insert into hechi.asistencia_dias(clase_id,periodo,fecha) values($1,2,timezone('America/Mexico_City',now())::date-1) on conflict do nothing",[classId]);
+    const reanudado=(await q("select hechi.asistencia_controlar_parcial('TEST',true) data")).data;
+    assert.equal(reanudado.pausado,false);
+    assert.equal(reanudado.fechas.includes(today),true);
+    const ayer=(await q("select (timezone('America/Mexico_City',now())::date-1)::text fecha")).fecha;
+    assert.equal(reanudado.fechas.includes(ayer),false);
+    await q("select set_config('request.jwt.claim.sub','',false)");
+    await assert.rejects(q("select hechi.asistencia_controlar_parcial('TEST',false)"),/Solo el maestro/);
   } finally {await db.close();}
 });

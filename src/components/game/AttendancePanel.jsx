@@ -58,6 +58,7 @@ export default function AttendancePanel({ sesion, alumnos = [], onClose }) {
   const filas = lista.filter(a => NORMALIZAR(`${a.nombreReal} ${a.usuario}`).includes(NORMALIZAR(busqueda)))
     .sort((a,b) => a.nombreReal.localeCompare(b.nombreReal,'es',{sensitivity:'base'}));
   const guardarLista = async () => {
+    if (datos?.pausado) { setError('Reanuda el parcial antes de pasar lista.'); return; }
     if (hoyMexico() !== fecha) { await cargar(); setError('Cambió el día. Revisa la nueva lista antes de guardar.'); return; }
     const resultado=await ejecutar('asistencia_pasar_lista',{p_presentes:presentes},'Lista guardada. Los alumnos sin marcar quedaron con falta.');
     if (resultado) setPresentes(resultado.registros.filter(r => r.fecha === fecha && r.estado === 'presente').map(r => r.alumnoId));
@@ -96,7 +97,7 @@ export default function AttendancePanel({ sesion, alumnos = [], onClose }) {
 
   return <div className='attendance-overlay' role='dialog' aria-modal='true' aria-labelledby='attendance-title'>
     <section className='attendance-card'>
-      <header><div><h2 id='attendance-title'>Pasar lista</h2><p>{fechaTexto(fecha)} · Marca a quienes asistieron. Los demás tendrán falta al guardar.</p></div><div className='attendance-header-actions'><button type='button' disabled={!datos || ocupado} onClick={() => void exportarExcel()}>Exportar Excel</button><button type='button' onClick={onClose} aria-label='Cerrar asistencias'>Cerrar</button></div></header>
+      <header><div><h2 id='attendance-title'>Pasar lista</h2><p>{datos?.pausado ? 'Parcial pausado: los días del receso no contarán como asistencia.' : `${fechaTexto(fecha)} · Marca a quienes asistieron. Los demás tendrán falta al guardar.`}</p></div><div className='attendance-header-actions'><button type='button' disabled={!datos || ocupado} onClick={() => void ejecutar('asistencia_controlar_parcial',{p_activo:Boolean(datos?.pausado)},datos?.pausado ? 'Parcial reanudado. Ya puedes pasar lista.' : 'Parcial pausado. Los días del receso no contarán.')}>{datos?.pausado ? 'Reanudar parcial' : 'Pausar parcial'}</button><button type='button' disabled={!datos || ocupado} onClick={() => void exportarExcel()}>Exportar Excel</button><button type='button' onClick={onClose} aria-label='Cerrar asistencias'>Cerrar</button></div></header>
       {error && <p className='attendance-error' role='alert'>{error}</p>}
       {aviso && <p className='attendance-notice' role='status'>{aviso}</p>}
       {!datos ? <p>Cargando lista…</p> : <>
@@ -106,7 +107,7 @@ export default function AttendancePanel({ sesion, alumnos = [], onClose }) {
             <input type='checkbox' checked={presentes.includes(alumno.id)} disabled={ocupado} onChange={e => setPresentes(actual => e.target.checked ? [...actual,alumno.id] : actual.filter(id => id !== alumno.id))} />
             <span><strong>{alumno.nombreReal}</strong><small>Usuario: {alumno.usuario}</small></span><b>{presentes.includes(alumno.id) ? 'Presente' : 'Falta'}</b>
           </label>)}</div>
-          <button type='button' className='attendance-save' disabled={ocupado || !lista.length} onClick={() => void guardarLista()}>{ocupado ? 'Guardando…' : 'Guardar lista de hoy'}</button>
+          <button type='button' className='attendance-save' disabled={ocupado || !lista.length || datos.pausado} onClick={() => void guardarLista()}>{datos.pausado ? 'Parcial pausado' : ocupado ? 'Guardando…' : 'Guardar lista de hoy'}</button>
         </div>
         <details className='attendance-corrections'><summary>Corregir faltas de días anteriores</summary><div className='attendance-corrections-body'>
         <div className='attendance-toolbar'>
