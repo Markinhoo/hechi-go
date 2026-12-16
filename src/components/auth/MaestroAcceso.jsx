@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FaArrowLeft, FaArrowRight, FaDoorOpen, FaHatWizard, FaLayerGroup, FaPlus } from 'react-icons/fa6';
+import { FaArrowLeft, FaArrowRight, FaDoorOpen, FaHatWizard, FaLayerGroup, FaPen, FaPlus } from 'react-icons/fa6';
 import { casas, TEACHER_KEY } from '../../data/gameData';
 import { db, supabase } from '../../services/hechiApi';
 import { calcularObjetivos, cargarLocal, generarToken, guardarLocal } from '../../utils/gameUtils';
@@ -17,6 +17,9 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
   const [accionClase, setAccionClase] = useState(null);
   const [accionError, setAccionError] = useState('');
   const [accionProcesando, setAccionProcesando] = useState(false);
+  const [claseRenombrando, setClaseRenombrando] = useState(null);
+  const [renombrarError, setRenombrarError] = useState('');
+  const [renombrarProcesando, setRenombrarProcesando] = useState(false);
   const [teacherHomeTab, setTeacherHomeTab] = useState('crear');
   const [busquedaClase, setBusquedaClase] = useState('');
   const [indiceClase, setIndiceClase] = useState(0);
@@ -137,6 +140,28 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
     setAccionClase(null);
   };
 
+  const abrirRenombrarClase = (clase) => {
+    setRenombrarError('');
+    setClaseRenombrando(clase);
+  };
+
+  const confirmarRenombrarClase = async ({ nombre }) => {
+    if (!claseRenombrando || renombrarProcesando) return;
+    const nuevoNombre = nombre.trim();
+    if (nuevoNombre.length < 2 || nuevoNombre.length > 80) {
+      setRenombrarError('El nombre debe tener entre 2 y 80 caracteres.');
+      return;
+    }
+    setRenombrarProcesando(true);
+    setRenombrarError('');
+    const { data, error } = await db.rpc('renombrar_clase', { p_clase: claseRenombrando.id, p_nombre: nuevoNombre });
+    setRenombrarProcesando(false);
+    if (error) return setRenombrarError(error.message);
+    setClases((actuales) => actuales.map((clase) => clase.id === data.id ? { ...clase, nombre: data.nombre } : clase));
+    setMensaje(`Clase renombrada a ${data.nombre}.`);
+    setClaseRenombrando(null);
+  };
+
   const moverClase = (direccion) => {
     if (!clasesFiltradas.length) return;
     setIndiceClase((actual) => (Math.min(actual, clasesFiltradas.length - 1) + direccion + clasesFiltradas.length) % clasesFiltradas.length);
@@ -173,6 +198,7 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
             </div>
             <div className='class-row-actions'>
               <button type='button' onClick={() => abrirClase(clase)}>Abrir</button>
+              <button type='button' className='rename-class-button' onClick={() => abrirRenombrarClase(clase)}><FaPen aria-hidden='true' /> Editar nombre</button>
               <button type='button' className='new-period-button' onClick={() => abrirNuevoParcial(clase)}>Nuevo parcial</button>
             </div>
           </article>
@@ -203,6 +229,7 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
             </div>
             <div className='class-row-actions'>
               <button type='button' onClick={() => abrirClase(claseActual)}>Abrir</button>
+              <button type='button' className='rename-class-button' onClick={() => abrirRenombrarClase(claseActual)}><FaPen aria-hidden='true' /> Editar nombre</button>
               <button type='button' className='new-period-button' onClick={() => abrirNuevoParcial(claseActual)}>Nuevo parcial</button>
             </div>
           </article>
@@ -272,6 +299,18 @@ function MaestroAcceso({ onEntrar, onSalir, mensaje, setMensaje }) {
         )}
         {mensaje && <p className='form-message'>{mensaje}</p>}
       </section>
+      <ActionModal
+        open={Boolean(claseRenombrando)}
+        title='Editar nombre de la clase'
+        eyebrow={claseRenombrando?.token || 'Clase'}
+        description='El token, los alumnos y el parcial se conservarán.'
+        fields={[{ name: 'nombre', label: 'Nombre de la clase', defaultValue: claseRenombrando?.nombre || '', minLength: 2, maxLength: 80, autoFocus: true }]}
+        confirmText='Guardar nombre'
+        loading={renombrarProcesando}
+        error={renombrarError}
+        onClose={() => { if (!renombrarProcesando) { setClaseRenombrando(null); setRenombrarError(''); } }}
+        onConfirm={confirmarRenombrarClase}
+      />
       <ActionModal
         open={Boolean(accionClase)}
         title='Nuevo parcial'

@@ -693,6 +693,7 @@ body { overscroll-behavior: none; }
 .class-row-actions { display: grid; gap: 8px; min-width: 160px; }
 
 .class-row-actions button { width: 100%; }
+.class-row-actions .rename-class-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 
 .class-row-actions .new-period-button { color: #21130d; background: linear-gradient(180deg,#ffd66d,#d99624); border-color: rgba(95,57,20,.28); }
 

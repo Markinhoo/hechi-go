@@ -25,6 +25,7 @@ function ActionModal({ open, title, eyebrow = 'Acción del maestro', description
                   min={field.min}
                   max={field.max}
                   minLength={field.minLength}
+                  maxLength={field.maxLength}
                   name={field.name}
                   defaultValue={field.defaultValue ?? ''}
                   autoFocus={field.autoFocus}
