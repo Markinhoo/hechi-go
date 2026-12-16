@@ -693,7 +693,12 @@ body { overscroll-behavior: none; }
 .class-row-actions { display: grid; gap: 8px; min-width: 160px; }
 
 .class-row-actions button { width: 100%; }
-.class-row-actions .rename-class-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.class-name-line { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+.class-name-line strong { min-width: 0; overflow-wrap: anywhere; }
+.class-name-line .class-name-input { flex: 1 1 140px; min-width: 0; max-width: 100%; padding: 5px 8px; border: 2px solid #99641c; border-radius: 7px; background: #fff4d4; color: #4b1220; font: 20px/1.2 'Harry P', 'Magic School One', 'Parry Hotter', Georgia, serif; }
+.class-row .class-name-wand { flex: none; display: inline-grid; place-items: center; width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 5px; border: 1px solid #a36e23; border-radius: 8px; background: #f6d78c; color: #4b1220; cursor: pointer; }
+.class-row .class-name-wand:hover:not(:disabled), .class-row .class-name-wand:focus-visible { background: #ffe6a6; outline: 2px solid #8b4a0b; }
+.class-name-line .class-name-error { flex-basis: 100%; color: #871b2a; font: 700 13px/1.3 Arial,sans-serif; }
 
 .class-row-actions .new-period-button { color: #21130d; background: linear-gradient(180deg,#ffd66d,#d99624); border-color: rgba(95,57,20,.28); }
 
