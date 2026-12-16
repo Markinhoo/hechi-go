@@ -12,6 +12,7 @@ import KahootPanel from './KahootPanel';
 import ExamPanel from './ExamPanel';
 import AttendancePanel from './AttendancePanel';
 import DuelArena from './DuelArena';
+import MiniGames from './MiniGames';
 import TeacherPointsControl from './TeacherPointsControl';
 import HouseScoresTable from './HouseScoresTable';
 import TeacherGalleonHistory from './TeacherGalleonHistory';
@@ -1065,7 +1066,8 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
     { id: 'bestiario', label: 'Bestiario', icon: <FaBookOpen /> },
     { id: 'kahoot', label: 'Kahoot', icon: <FaGamepad /> },
     { id: 'examen', label: 'Examen', icon: <FaScroll /> },
-    { id: 'arena', label: 'Arena', icon: <FaWandMagicSparkles /> }
+    { id: 'arena', label: 'Arena', icon: <FaWandMagicSparkles /> },
+    { id: 'minijuegos', label: 'Juegos', icon: <FaGamepad /> }
   ];
   const teacherTabs = [
     { id: 'inicio', label: 'Inicio', icon: <FaWandMagicSparkles /> },
@@ -1073,7 +1075,8 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
     { id: 'hechizos', label: 'Hechizos', icon: <FaScroll /> },
     { id: 'kahoot', label: 'Kahoot', icon: <FaGamepad /> },
     { id: 'examen', label: 'Examen', icon: <FaScroll /> },
-    { id: 'arena', label: 'Arena', icon: <FaWandMagicSparkles /> }
+    { id: 'arena', label: 'Arena', icon: <FaWandMagicSparkles /> },
+    { id: 'minijuegos', label: 'Juegos', icon: <FaGamepad /> }
   ];
   const houseBoard = (
     <section className='house-board student-score-view'>
@@ -1352,6 +1355,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
           {studentTab === 'kahoot' && kahootPanel}
           {studentTab === 'examen' && <ExamPanel sesion={sesion} />}
           {studentTab === 'arena' && <DuelArena sesion={sesion} />}
+          {studentTab === 'minijuegos' && <MiniGames sesion={sesion} />}
 
           <nav className='student-bottom-nav' aria-label='Navegacion de alumno'>
             {studentTabs.map((tab) => (
@@ -1379,6 +1383,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
             {teacherTab === 'kahoot' && kahootPanel}
             {teacherTab === 'examen' && <ExamPanel sesion={sesion} />}
             {teacherTab === 'arena' && !arenaMobile && <DuelArena sesion={sesion} />}
+            {teacherTab === 'minijuegos' && !arenaMobile && <MiniGames sesion={sesion} />}
 
           </section>
 
@@ -1396,6 +1401,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
             {teacherTab === 'kahoot' && kahootPanel}
             {teacherTab === 'examen' && <ExamPanel sesion={sesion} />}
             {teacherTab === 'arena' && arenaMobile && <DuelArena sesion={sesion} />}
+            {teacherTab === 'minijuegos' && arenaMobile && <MiniGames sesion={sesion} />}
 
           </section>
 
