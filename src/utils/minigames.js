@@ -1,9 +1,10 @@
 export const GAMES = [
  {id:'captura',title:'Captura de bestias',description:'Encuentra la criatura indicada.', image:'/bestiary/dragon.png'},
  {id:'memoria',title:'Memoria del bestiario',description:'Observa y recuerda la criatura.',image:'/bestiary/fenix.png'},
- {id:'fusion',title:'Fusión maestra',description:'Descubre qué criatura forman dos bestias.',image:'/bestiary/cerbero.png'},
  {id:'duelo',title:'Duelo relámpago',description:'Compara el ataque o defensa de cuatro criaturas.',image:'/bestiary/basilisco.png'},
- {id:'hechizos',title:'Hechizos fugaces',description:'Localiza la carta del hechizo solicitado.',image:'/hechi/card-7.png'}
+ {id:'hechizos',title:'Hechizos fugaces',description:'Localiza la carta del hechizo solicitado.',image:'/hechi/card-7.png'},
+ {id:'pociones',title:'Clase de pociones',description:'Ordena líquidos del mismo color y llena los calderos de las pociones en 60 segundos.',image:'/minigames/clase-pociones.png'},
+ {id:'trazos',title:'Aprende hechizos',description:'Traza con el dedo o el mouse la forma de cada hechizo en el menor tiempo posible.',image:'/minigames/aprende-hechizos.svg'}
 ];
 export function secondsRemaining(ends, now) {
  return Math.max(0,Math.ceil((new Date(ends).getTime()-now)/1000));

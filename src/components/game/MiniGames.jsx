@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FaGamepad, FaTrophy, FaClock, FaArrowRotateRight } from 'react-icons/fa6';
+import { FaTrophy, FaClock } from 'react-icons/fa6';
 import { db } from '../../services/hechiApi';
 import bank from '../../data/minigamesBank.json';
 import { GAMES, makePractice, advancePractice, secondsRemaining } from '../../utils/minigames.js';
+import PotionSort from './PotionSort.jsx';
+import SpellTrace from './SpellTrace.jsx';
 import '../../styles/minigames.css';
 
 function Round({ attempt, onAnswer, busy, remaining }) {
@@ -53,14 +55,16 @@ export default function MiniGames({ sesion }) {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [practice, setPractice] = useState(null);
+  const [potionGame, setPotionGame] = useState(false);
+  const [spellGame, setSpellGame] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [clock, setClock] = useState(Date.now);
-  const offset = useRef(0);
+  const [offset, setOffset] = useState(0);
   const inFlight = useRef(false);
   const mounted = useRef(false);
   const apply = useCallback((data) => {
     if (!mounted.current) return;
-    offset.current = new Date(data.serverNow).getTime() - Date.now();
+    setOffset(new Date(data.serverNow).getTime() - Date.now());
     setState(data); setClock(Date.now()); setError('');
   }, []);
   const refresh = useCallback(async () => {
@@ -88,7 +92,7 @@ export default function MiniGames({ sesion }) {
     return () => clearInterval(id);
   }, []);
   const active = practice?.attempt || state?.activo;
-  const remaining = active ? secondsRemaining(active.vence, clock + (practice ? 0 : offset.current)) : 0;
+  const remaining = active ? secondsRemaining(active.vence, clock + (practice ? 0 : offset)) : 0;
   const expiredOfficial = Boolean(!practice && state?.activo && remaining <= 0);
   useEffect(() => {
     if (!expiredOfficial || busy || error) return;
@@ -112,8 +116,10 @@ export default function MiniGames({ sesion }) {
     }
   };
   const playPractice = (game) => {
-    setFeedback(''); setClock(Date.now());
-    setPractice(makePractice(bank, game, Date.now()));
+    setFeedback('');
+    if (game === 'pociones') { setPractice(null); setPotionGame(true); return; }
+    if (game === 'trazos') { setPractice(null); setSpellGame(true); return; }
+    setPractice(makePractice(bank, game, clock));
   };
   const answer = (i) => {
     if (!active || remaining <= 0 || busy) return;
@@ -130,11 +136,8 @@ export default function MiniGames({ sesion }) {
   const practiceDone = practice && (!practice.attempt || remaining <= 0);
   const gameTitle = activeGame?.title || 'Minijuegos';
   return <section className="student-tab-panel mg-panel" aria-label="Minijuegos">
-    <header className="mg-heading"><div><p>La Copa de las Casas</p><h2><FaGamepad aria-hidden="true"/> Minijuegos</h2></div>
-      <button type="button" className="mg-refresh" onClick={() => void refresh()} disabled={busy} aria-label="Actualizar clasificación"><FaArrowRotateRight aria-hidden="true"/></button>
-    </header>
     {error && <p className="mg-error" role="alert">{error}</p>}
-    {active && !practiceDone ? <section className="mg-surface">
+    {potionGame ? <PotionSort onExit={() => setPotionGame(false)} /> : spellGame ? <SpellTrace onExit={() => setSpellGame(false)} /> : active && !practiceDone ? <section className="mg-surface">
       <div className="mg-topline"><h3>{gameTitle}</h3><span>{practice ? 'Práctica' : 'Reto oficial'}</span></div>
       <div className="mg-metrics"><div><FaClock aria-hidden="true"/> <strong>{remaining}s</strong><small>Tiempo</small></div>
         <div><strong>{active.ronda + 1}/{active.total}</strong><small>Ronda</small></div>
@@ -162,8 +165,9 @@ export default function MiniGames({ sesion }) {
       {!state && !loading && <p>Los juegos de práctica siguen disponibles aunque el reto oficial esté desconectado.</p>}
       <Ranking ranking={state?.ranking} ownId={sesion.alumnoId}/>
       <section><h3>Juegos de práctica</h3><p className="mg-note">Sin límite de intentos ni cambios en los puntos de tu casa.</p>
-        <div className="mg-library">{GAMES.map(game => <button type="button" key={game.id} onClick={() => playPractice(game.id)}>
-          <img src={game.image} alt="" /><div><strong>{game.title}</strong><small>{game.description}</small></div><span aria-hidden="true">›</span>
+        <div className="mg-library">{GAMES.map(game => <button type="button" key={game.id}
+          className={['pociones','trazos'].includes(game.id) ? 'mg-library-wide-art' : undefined} onClick={() => playPractice(game.id)}>
+          <img src={game.image} alt="" loading="lazy" /><div><strong>{game.title}</strong><small>{game.description}</small></div><span aria-hidden="true">›</span>
         </button>)}</div>
       </section>
     </>}
