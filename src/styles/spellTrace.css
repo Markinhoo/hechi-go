@@ -1,0 +1,17 @@
+.mg-trace-game{background:radial-gradient(circle at 50% 45%,#12384c,#101d36 55%,#141729);text-align:center;}
+.mg-trace-counter{font-size:13px;color:#f6dfaa;text-align:right;}
+.mg-trace-canvas{display:block;width:min(100%,430px);aspect-ratio:1;margin:auto;border:1px solid #a0bddd66;border-radius:20px;background:radial-gradient(circle,#143248,#101727 68%);touch-action:none;user-select:none;cursor:crosshair;box-shadow:inset 0 0 35px #45c4ff18,0 12px 25px #0005;}
+.mg-trace-card-background{opacity:.86;pointer-events:none;}
+.mg-trace-card-shade{fill:#071222;opacity:.18;pointer-events:none;}
+.mg-trace-glow,.mg-trace-route,.mg-trace-drawn{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.mg-trace-glow{stroke:#80caff;stroke-width:13;opacity:.3;filter:blur(8px);}
+.mg-trace-route{stroke:#e1c58b;stroke-width:3;opacity:.9;}
+.mg-trace-drawn{stroke:#ffe0a2;stroke-width:7;filter:drop-shadow(0 0 8px #fff2a8);}
+.mg-trace-node{fill:#cbebff;filter:drop-shadow(0 0 6px #80caff);}
+.mg-trace-start-halo{fill:#8bd9ff44;stroke:#b0eaff;stroke-width:2;animation:mg-trace-pulse 1.3s ease-in-out infinite alternate;}
+.mg-trace-start{fill:#fff5d5;filter:drop-shadow(0 0 8px #fff);}
+.mg-trace-end{fill:#273e50;stroke:#f6db91;stroke-width:3;}
+.mg-trace-cursor{fill:#fff;filter:drop-shadow(0 0 8px #ffed9f);}
+.mg-trace-result{display:grid;justify-items:center;gap:15px;padding:35px 15px;color:#f8e7bd;}
+@keyframes mg-trace-pulse{to{opacity:.45;transform:scale(1.15);transform-origin:center;}}
+@media(prefers-reduced-motion:reduce){.mg-trace-game *{animation:none!important;}}

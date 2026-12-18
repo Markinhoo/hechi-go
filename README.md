@@ -652,3 +652,14 @@ Para cuentas nuevas, `nombre_real` inicia con el usuario registrado y debe vincu
 con la lista oficial cuando el maestro lo confirme.
 
     node --test supabase/tests/attendance.test.mjs
+
+## Minijuegos diarios (primera versión)
+
+Pestaña **Juegos**, independiente de **Arena**. Incluye Captura de bestias, Memoria del bestiario (reconocimiento visual), Fusión maestra, Duelo relámpago y Hechizos fugaces. Se reutilizan las imágenes del bestiario y cartas. Son retos de selección rápida; no sustituyen los duelos existentes.
+
+1. Aplicar `supabase/migrations/20261216_z_minijuegos_diarios.sql` en una instancia de prueba de Supabase y comprobar las RPC antes del despliegue. La migración solo añade tablas y funciones con prefijo juegos.
+2. Publicar el frontend y entrar como maestro. Pestaña Juegos → Abrir retos diarios. Por defecto el reto oficial está cerrado; las prácticas funcionan sin migración. El cierre impide nuevos intentos, pero permite acabar los ya iniciados.
+3. Entrar como alumno de la clase. Un juego rota al día según la fecha de Durango (zona America/Mexico_City), tres intentos de 60 s y hasta 15 preguntas. +10 por acierto; sin puntos por error. Misma selección diaria, mejor resultado por alumno en la clasificación (hasta 30). Cambiar de pestaña no pausa el reloj. Actualizar para sincronizar con el servidor; si se pierde la conexión, el reloj continúa.
+4. La puntuación oficial se calcula por RPC, no se recibe un total del navegador. La autenticación sigue las RPC del sistema; la API verifica clase, alumno, intento, ronda, fecha y tiempo. Las tablas internas no tienen acceso directo para anon/authenticated. El banco es público en el código, por lo que esto no evita automatización ni consulta de respuestas; no hay premios automáticos de galeones, puntos escolares ni calificaciones. Revisar resultados y balance antes de incorporar recompensas.
+
+Pruebas locales: `node --test tests/minigames/minigames.test.mjs`. También ejecutar `npm run build` y revisar las vistas móvil y escritorio, en ambos roles. Las prácticas son locales y sus resultados no se registran.
