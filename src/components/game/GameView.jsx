@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FaArrowLeft, FaArrowRight, FaBookOpen, FaCalendarDays, FaCamera, FaDoorOpen, FaGamepad, FaHouse, FaPlus, FaScroll, FaTrophy, FaWandMagicSparkles, FaXmark } from 'react-icons/fa6';
+import { FaArrowLeft, FaArrowRight, FaBookOpen, FaCalendarDays, FaCamera, FaClipboardList, FaDoorOpen, FaGamepad, FaHouse, FaPlus, FaScroll, FaTrophy, FaWandMagicSparkles, FaXmark } from 'react-icons/fa6';
 import { bestiario, textoBeneficioBestia, precioBestia, RAREZAS_BESTIARIO } from '../../data/bestiaryData';
 import { CARTAS_ACTIVAS, casas, PLAYER_KEY } from '../../data/gameData';
 import { db } from '../../services/hechiApi';
@@ -53,6 +53,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
   const [mostrarSelectorCarta, setMostrarSelectorCarta] = useState(false);
   const [selectorCartaProcesando, setSelectorCartaProcesando] = useState(false);
   const [studentTab, setStudentTab] = useState('inicio');
+  const [testsTab, setTestsTab] = useState('kahoot');
   const [esperandoDecisionChiste, setEsperandoDecisionChiste] = useState(false);
   const [chistesPendientes, setChistesPendientes] = useState([]);
   const [errorChistes, setErrorChistes] = useState('');
@@ -1060,12 +1061,23 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
     </section>
   );
   const kahootPanel = <KahootPanel sesion={sesion} estado={estado} setEstado={setEstado} setMensaje={setMensaje} />;
+  const testsPanel = <section className='tests-panel student-tab-panel' aria-label='Tests'>
+    <header className='tests-header'>
+      <h2>Tests</h2>
+      <div className='tests-tab-bar' role='tablist' aria-label='Tipo de test'>
+        <button type='button' role='tab' aria-selected={testsTab === 'kahoot'} className={testsTab === 'kahoot' ? 'active' : ''} onClick={() => setTestsTab('kahoot')}><FaGamepad /> Kahoot</button>
+        <button type='button' role='tab' aria-selected={testsTab === 'examen'} className={testsTab === 'examen' ? 'active' : ''} onClick={() => setTestsTab('examen')}><FaScroll /> Examen</button>
+      </div>
+    </header>
+    <div className='tests-content' role='tabpanel' aria-label={testsTab === 'kahoot' ? 'Kahoot' : 'Examen'}>
+      {testsTab === 'kahoot' ? kahootPanel : <ExamPanel sesion={sesion} />}
+    </div>
+  </section>;
   const studentTabs = [
     { id: 'inicio', label: 'Inicio', icon: <FaHouse /> },
     { id: 'puntaje', label: 'Puntaje', icon: <FaTrophy /> },
     { id: 'bestiario', label: 'Bestiario', icon: <FaBookOpen /> },
-    { id: 'kahoot', label: 'Kahoot', icon: <FaGamepad /> },
-    { id: 'examen', label: 'Examen', icon: <FaScroll /> },
+    { id: 'tests', label: 'Tests', icon: <FaClipboardList /> },
     { id: 'arena', label: 'Arena', icon: <FaWandMagicSparkles /> },
     { id: 'minijuegos', label: 'Juegos', icon: <FaGamepad /> }
   ];
@@ -1073,8 +1085,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
     { id: 'inicio', label: 'Inicio', icon: <FaWandMagicSparkles /> },
     { id: 'puntajes', label: 'Puntajes', icon: <FaTrophy /> },
     { id: 'hechizos', label: 'Hechizos', icon: <FaScroll /> },
-    { id: 'kahoot', label: 'Kahoot', icon: <FaGamepad /> },
-    { id: 'examen', label: 'Examen', icon: <FaScroll /> },
+    { id: 'tests', label: 'Tests', icon: <FaClipboardList /> },
     { id: 'arena', label: 'Arena', icon: <FaWandMagicSparkles /> },
     { id: 'minijuegos', label: 'Juegos', icon: <FaGamepad /> }
   ];
@@ -1251,7 +1262,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
   })();
 
   return (
-    <main className={'game-shell app-fixed mobile-scroll-page ' + (sesion.tipo === 'alumno' ? 'student-view' : 'teacher-view') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'arena' ? ' arena-focus' : '') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'kahoot' ? ' kahoot-focus' : '')}>
+    <main className={'game-shell app-fixed mobile-scroll-page ' + (sesion.tipo === 'alumno' ? 'student-view' : 'teacher-view') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'arena' ? ' arena-focus' : '') + ((sesion.tipo === 'alumno' ? studentTab : teacherTab) === 'tests' && testsTab === 'kahoot' ? ' kahoot-focus' : '')}>
       {((sesion.tipo === 'alumno' ? studentTab : teacherTab) !== 'arena' || (sesion.tipo === 'maestro' && !arenaMobile)) && <header className='hero compact-hero house-cup-hero' style={heroStyle}>
         <div>
           {sesion.tipo === 'maestro' && <span className='eyebrow'><FaWandMagicSparkles /> Vista maestro</span>}
@@ -1352,8 +1363,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
           {studentTab === 'puntaje' && houseBoard}
 
 
-          {studentTab === 'kahoot' && kahootPanel}
-          {studentTab === 'examen' && <ExamPanel sesion={sesion} />}
+          {studentTab === 'tests' && testsPanel}
           {studentTab === 'arena' && <DuelArena sesion={sesion} />}
           {studentTab === 'minijuegos' && <MiniGames sesion={sesion} />}
 
@@ -1380,8 +1390,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
             )}
             {teacherTab === 'puntajes' && teacherScoresPanel}
             {teacherTab === 'hechizos' && historyPanel}
-            {teacherTab === 'kahoot' && kahootPanel}
-            {teacherTab === 'examen' && <ExamPanel sesion={sesion} />}
+            {teacherTab === 'tests' && !arenaMobile && testsPanel}
             {teacherTab === 'arena' && !arenaMobile && <DuelArena sesion={sesion} />}
             {teacherTab === 'minijuegos' && !arenaMobile && <MiniGames sesion={sesion} />}
 
@@ -1398,8 +1407,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
             {teacherTab === 'inicio' && <div className='teacher-mobile-home-content'>{requestsPanel}{rosterPanel}</div>}
             {teacherTab === 'puntajes' && teacherScoresPanel}
             {teacherTab === 'hechizos' && historyPanel}
-            {teacherTab === 'kahoot' && kahootPanel}
-            {teacherTab === 'examen' && <ExamPanel sesion={sesion} />}
+            {teacherTab === 'tests' && arenaMobile && testsPanel}
             {teacherTab === 'arena' && arenaMobile && <DuelArena sesion={sesion} />}
             {teacherTab === 'minijuegos' && arenaMobile && <MiniGames sesion={sesion} />}
 

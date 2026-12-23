@@ -29,7 +29,7 @@
 .exam-entry .exam-result-answers p{margin:7px 0;padding:10px;border-radius:7px;font:15px/1.45 Arial,sans-serif;}
 .exam-entry .exam-answer-wrong{color:#ffe2e5;background:#702935;border-left:3px solid #ff8e97;}
 .exam-entry .exam-answer-right{color:#eafff0;background:#18563b;border-left:3px solid #73e6a5;}
-@media(max-width:760px){.student-view .student-bottom-nav,.teacher-view .teacher-tab-switcher{grid-template-columns:repeat(7,minmax(0,1fr)) !important;}}
+@media(max-width:760px){.student-view .student-bottom-nav,.teacher-view .teacher-tab-switcher{grid-template-columns:repeat(6,minmax(0,1fr)) !important;}}
 .teacher-view .teacher-desktop-tab-switcher.student-tab-switcher{grid-template-columns:repeat(5,minmax(0,1fr)) !important;}
 .teacher-view .exam-panel{color:#f5f8ff;font:16px/1.5 Arial,sans-serif;}
 .teacher-view .exam-panel h2{color:#502538;font:700 27px/1.2 Arial,sans-serif;}
@@ -48,10 +48,7 @@
 .teacher-view .exam-panel .exam-entry,.teacher-view .exam-panel .exam-editor{background:#1b3249;border-color:#8baeca;}
 .teacher-view .exam-panel input[type=file]{color:#263347;background:#f8e7b9;padding:9px;border-radius:7px;font:15px Arial,sans-serif;}
 @media(min-width:761px){
-  .student-view .student-tabs-area:has(> .exam-panel){display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0;overflow:hidden;}
-  .teacher-view .teacher-desktop-tabs-area:has(> .exam-panel){display:grid;grid-template-rows:minmax(0,1fr);height:100%;min-height:0;overflow:hidden;}
-  .student-view .student-tabs-area > .exam-panel,
-  .teacher-view .teacher-desktop-tabs-area > .exam-panel{height:100%;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;}
+  .teacher-view .teacher-desktop-tabs-area:has(> .tests-panel .exam-panel){display:grid;grid-template-rows:minmax(0,1fr);height:100%;min-height:0;overflow:hidden;}
 
   /* The student desktop exam grows with its questions and scrolls with the page. */
   html:has(.student-view .exam-panel),
@@ -59,8 +56,9 @@
   #root:has(.student-view .exam-panel){height:auto;min-height:100%;overflow-y:auto;}
   .magic-surface:has(> .student-view .exam-panel){height:auto;min-height:100dvh;overflow-y:visible;}
   .student-view.game-shell:has(.exam-panel){height:auto !important;min-height:100dvh !important;overflow-y:visible !important;}
-  .student-view .student-tabs-area:has(> .exam-panel){display:block;height:auto;overflow:visible;}
-  .student-view .student-tabs-area > .exam-panel{height:auto;max-height:none;overflow:visible;}
+  .student-view .student-tabs-area:has(> .tests-panel .exam-panel){display:block;height:auto;overflow:visible;}
+  .student-view .tests-panel:has(.exam-panel),
+  .student-view .tests-panel:has(.exam-panel) .tests-content{height:auto;overflow:visible;}
 }
 .student-spell-history{margin-top:14px;padding:10px 12px;border:1px solid #c69c5d;border-radius:10px;background:#152b3e;color:#f4f8ff;}
 .student-spell-history summary{cursor:pointer;color:#ffe1a0;font:700 16px/1.4 Arial,sans-serif;}

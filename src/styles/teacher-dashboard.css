@@ -4278,8 +4278,28 @@ button,
   }
 }
 
-/* Juegos añade un séptimo destino sin reemplazar Arena. */
+/* Las seis opciones principales caben completas en el menú móvil. */
 @media (max-width:760px){
   .student-view .student-bottom-nav button,.teacher-view .teacher-tab-switcher button{min-width:0;padding-inline:2px;font-size:clamp(9px,2.5vw,12px);}
   .student-view .student-bottom-nav button span,.teacher-view .teacher-tab-switcher button span{white-space:nowrap;}
+  .student-view .student-bottom-nav,.teacher-view .teacher-tab-switcher{grid-template-columns:repeat(6,minmax(0,1fr)) !important;}
+}
+
+.tests-panel{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;width:100%;min-width:0;min-height:0;height:100%;overflow:hidden;}
+.tests-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.tests-header h2{margin:0;color:#ffe3a0;font-size:clamp(22px,2.2vw,30px);}
+.tests-tab-bar{display:flex;gap:8px;padding:5px;border:1px solid #d2a75077;border-radius:14px;background:#17283de8;}
+.tests-tab-bar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 18px;border:0;border-radius:10px;background:transparent;color:#f7e7bd;font:700 16px/1.2 Arial,sans-serif;cursor:pointer;}
+.tests-tab-bar button.active{background:linear-gradient(180deg,#ffd66d,#d99624);color:#21130d;}
+.tests-tab-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.tests-content{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;}
+.tests-content>.kahoot-panel,.tests-content>.exam-panel{width:100%;max-height:none;overflow:visible;}
+@media(max-width:760px){
+  .student-view .tests-panel,.teacher-view .teacher-mobile-tabs-area>.tests-panel{order:1;height:100%;min-height:0;overflow:hidden;}
+  .tests-header{justify-content:center;}
+  .tests-tab-bar{width:100%;}
+  .tests-tab-bar button{flex:1;min-width:0;font-size:14px;}
+}
+@media(min-width:761px){
+  .kahoot-focus .tests-panel,.kahoot-focus .tests-content{height:auto;overflow:visible;}
 }
