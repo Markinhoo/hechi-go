@@ -4303,3 +4303,23 @@ button,
 @media(min-width:761px){
   .kahoot-focus .tests-panel,.kahoot-focus .tests-content{height:auto;overflow:visible;}
 }
+
+/* Inicio del alumno: perfil y cartas compactos dentro de la pantalla móvil. */
+@media(max-width:760px){
+  .student-view .house-cup-hero{min-height:0 !important;padding:6px 10px !important;gap:0 !important;}
+  .student-view .house-cup-hero>div:first-child{display:none !important;}
+  .student-view .house-cup-hero .hero-actions{order:0;width:100% !important;align-items:center !important;}
+  .student-view .hero-actions .student-profile-id{flex:0 0 52px;width:52px;max-width:52px;min-height:52px !important;height:52px;padding:3px !important;gap:0;border-radius:50%;}
+  .student-view .hero-actions .student-profile-avatar{flex:0 0 44px;width:44px;height:44px;font-size:22px;}
+  .student-view .student-profile-info{display:none !important;}
+  .student-view .student-home-tab{gap:8px !important;align-content:start !important;}
+  .student-view .student-home-tab .pack-stage:not(:has(.card-roulette)){flex:none;min-height:0 !important;height:auto !important;padding:8px 4px 6px !important;gap:4px !important;align-content:start !important;overflow:hidden !important;}
+  .student-view .student-home-tab .pack-stage:not(:has(.card-roulette)) .pack-carousel{height:230px !important;min-height:0 !important;overflow:hidden !important;}
+  .student-view .student-home-tab .pack-card{top:8px !important;width:clamp(130px,38vw,155px) !important;}
+  .student-view .student-home-tab .message.is-default{display:none !important;}
+  .student-view .student-home-tab .message:not(.is-default){font-size:14px !important;line-height:1.25 !important;}
+  .student-view .student-home-tab .student-help-panel{flex:none;}
+  .student-view .attendance-student{gap:6px;padding:9px;}
+  .student-view .attendance-student h3{font-size:16px;}
+  .student-view .attendance-summary strong{padding:6px 3px;font-size:20px;}
+}

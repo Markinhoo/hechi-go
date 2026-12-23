@@ -1005,15 +1005,14 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
   const panelAlumno = (
     <aside className='panel student-help-panel'>
       <AttendancePanel sesion={sesion} />
-      {cartasGuardadasAlumno}
-      <details className='student-spell-history'>
+      {(alumnoActual?.cartasGuardadas?.length || 0) > 0 && cartasGuardadasAlumno}
+      {(estado.historial?.length || 0) > 0 && <details className='student-spell-history'>
         <summary>Ver hechizos que han salido ({estado.historial?.length || 0})</summary>
-        {!estado.historial?.length && <p>Aún no han salido hechizos.</p>}
         {(estado.historial || []).map((item) => <article key={item.id}>
           <strong>{item.alumno} · {item.titulo || 'Carta'}</strong>
           <p>{item.descripcion}</p>
         </article>)}
-      </details>
+      </details>}
     </aside>
   );
   const bestiaryPanel = (
@@ -1271,7 +1270,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
           <p className={sesion.tipo === 'alumno' ? 'student-token-hint' : ''}>{sesion.tipo === 'maestro' ? ('Token de clase: ' + estado.token + (casaGanadora ? ' - Va ganando ' + casaGanadora.nombre : '')) : ('Token ' + estado.token + ' - espera autorización para abrir carta.')}</p>
         </div>
         <div className='hero-actions'>
-          {sesion.tipo === 'alumno' && <button type='button' className='student-profile-id' style={{ '--house': casaActual.color, '--metal': casaActual.metal }} onClick={abrirPerfil} aria-label='Abrir mi perfil y editar foto, usuario o contraseña'>
+          {sesion.tipo === 'alumno' && <button type='button' className='student-profile-id' style={{ '--house': casaActual.color, '--metal': casaActual.metal }} onClick={abrirPerfil} aria-label={`Abrir perfil de ${alumnoActual?.nombre || 'alumno'} y editar foto, usuario o contraseña`}>
             <span className='student-profile-avatar'>{fotoPerfil ? <img src={fotoPerfil} alt='' /> : <span>{alumnoActual?.nombre?.charAt(0) || '?'}</span>}</span>
             <span className='student-profile-info'><strong>{alumnoActual?.nombre}</strong><small>{casaActual.nombre} · {alumnoActual?.oportunidades || 0} oportunidades</small></span>
           </button>}
@@ -1351,7 +1350,7 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
                   </div>
                   <button className='carousel-nav' type='button' onClick={(event) => moverSobre(1, event)} aria-label='Carta siguiente'><FaArrowRight /></button>
                 </div>
-                <p className='message'>{mensaje || textoInicioAlumno}</p>
+                <p className={'message' + (mensaje ? '' : ' is-default')}>{mensaje || textoInicioAlumno}</p>
                 </>}
               </section>
               {panelAlumno}

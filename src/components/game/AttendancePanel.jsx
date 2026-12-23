@@ -86,12 +86,11 @@ export default function AttendancePanel({ sesion, alumnos = [], onClose }) {
     <h3>Mi asistencia del parcial</h3>
     {error && <p role='alert'>{error}</p>}
     {!datos ? <p>Cargando asistencia…</p> : <>
-      {!registros.length && <p className='attendance-empty'>Aún no hay asistencias ni faltas registradas para tu cuenta. Consulta al maestro si tu usuario ya está vinculado con la lista.</p>}
-      <div className='attendance-summary'><strong>{registros.length ? resumenAlumno.presente : '—'}<small>Asistencias</small></strong><strong>{registros.length ? resumenAlumno.falta : '—'}<small>Faltas</small></strong><strong>{registros.length ? resumenAlumno.justificada : '—'}<small>Justificadas</small></strong></div>
-      <details defaultOpen><summary>Ver fechas y marcas</summary>{!datos.fechas.length ? <p>El calendario de clases aún no está cargado.</p> : <ul>{datos.fechas.map(dia => {
+      <div className='attendance-summary'><strong>{resumenAlumno.presente}<small>Asistencias</small></strong><strong>{resumenAlumno.falta}<small>Faltas</small></strong><strong>{resumenAlumno.justificada}<small>Justificadas</small></strong></div>
+      {datos.fechas.length > 0 && <details><summary>Ver fechas y marcas</summary><ul>{datos.fechas.map(dia => {
         const marca=buscarRegistro(sesion.alumnoId,dia);
         return <li key={dia}><span>{fechaTexto(dia)}</span><b>{marca?.estado === 'presente' ? 'Presente' : marca?.estado === 'falta' ? 'Falta' : marca?.estado === 'justificada' ? 'Justificada' : 'Pendiente'}</b>{marca?.nota && <small>{marca.nota}</small>}</li>;
-      })}</ul>}</details>
+      })}</ul></details>}
     </>}
   </section>;
 
