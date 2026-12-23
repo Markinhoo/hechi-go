@@ -1274,6 +1274,10 @@ function GameView({ sesion, setSesion, estado, setEstado, setModo, mensaje, setM
             <span className='student-profile-avatar'>{fotoPerfil ? <img src={fotoPerfil} alt='' /> : <span>{alumnoActual?.nombre?.charAt(0) || '?'}</span>}</span>
             <span className='student-profile-info'><strong>{alumnoActual?.nombre}</strong><small>{casaActual.nombre} · {alumnoActual?.oportunidades || 0} oportunidades</small></span>
           </button>}
+          {sesion.tipo === 'alumno' && <div className='student-mobile-identity'>
+            <strong>{alumnoActual?.nombre || 'Alumno'}</strong>
+            <span>{alumnoActual?.puntos ?? 0} puntos en total</span>
+          </div>}
           {sesion.tipo === 'maestro' && <button type='button' className='ghost teacher-mobile-action' onClick={() => abrirAccionMaestro({ tipo: 'nuevo-parcial' })}>Nuevo parcial</button>}
           {sesion.tipo === 'maestro' && <button type='button' className='ghost teacher-mobile-action' onClick={() => setMostrarRespaldos(true)}>Respaldos</button>}
           {sesion.tipo === 'maestro' && <button type='button' className='ghost teacher-mobile-action' onClick={() => abrirAccionMaestro({ tipo: 'reiniciar-bestiario' })}>Reiniciar bestiario</button>}

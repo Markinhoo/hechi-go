@@ -1775,6 +1775,7 @@ button,
 .student-profile-info strong, .student-profile-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .student-profile-info strong { font: 800 clamp(17px, 1.4vw, 22px)/1.1 system-ui, sans-serif; }
 .student-profile-info small { color: #ffeeca; font: 600 clamp(12px, 1vw, 15px)/1.1 system-ui, sans-serif; }
+.student-mobile-identity { display: none; }
 
 .student-profile-editor {
   max-height: min(90dvh, 680px);
@@ -4312,6 +4313,10 @@ button,
   .student-view .hero-actions .student-profile-id{flex:0 0 52px;width:52px;max-width:52px;min-height:52px !important;height:52px;padding:3px !important;gap:0;border-radius:50%;}
   .student-view .hero-actions .student-profile-avatar{flex:0 0 44px;width:44px;height:44px;font-size:22px;}
   .student-view .student-profile-info{display:none !important;}
+  .student-view .student-mobile-identity{display:grid;flex:1 1 auto;min-width:0;gap:1px;align-content:center;color:#fff6df;}
+  .student-view .student-mobile-identity strong{font:400 clamp(18px,4.6vw,23px)/1.05 'Harry P',Georgia,serif;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;}
+  .student-view .student-mobile-identity span{color:#ffe2a7;font:700 12px/1.2 Arial,sans-serif;}
+  .student-view .house-cup-hero .hero-actions>.ghost{flex:none;}
   .student-view .student-home-tab{gap:8px !important;align-content:start !important;}
   .student-view .student-home-tab .pack-stage:not(:has(.card-roulette)){flex:none;min-height:0 !important;height:auto !important;padding:8px 4px 6px !important;gap:4px !important;align-content:start !important;overflow:hidden !important;}
   .student-view .student-home-tab .pack-stage:not(:has(.card-roulette)) .pack-carousel{height:230px !important;min-height:0 !important;overflow:hidden !important;}
